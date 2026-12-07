@@ -1,0 +1,120 @@
+
+#include <stdio.h>
+
+int main()
+{
+    int choice, n, window, i, lost, j;
+
+    printf("SLIDING WINDOW PROTOCOL\n");
+    printf("1. Go-Back-N ARQ\n");
+    printf("2. Selective Repeat ARQ\n");
+
+    printf("Enter your choice: ");
+    scanf("%d", &choice);
+
+    printf("Enter total number of frames: ");
+    scanf("%d", &n);
+
+    printf("Enter window size: ");
+    scanf("%d", &window);
+
+    if (n <= 0 || window <= 0 || window > n)
+    {
+        printf("Invalid input!\n");
+        return 0;
+    }
+
+    switch (choice)
+    {
+        case 1:
+            printf("\n--- Go-Back-N ARQ ---\n");
+
+            printf("Enter frame number to simulate loss (0 for no loss): ");
+            scanf("%d", &lost);
+
+            if (lost < 0 || lost > n)
+            {
+                printf("Invalid frame number!\n");
+                return 0;
+            }
+
+            for (i = 1; i <= n; i += window)
+            {
+                int end = i + window - 1;
+
+                if (end > n)
+                    end = n;
+
+                printf("\nSending frames: ");
+
+                for (j = i; j <= end; j++)
+                    printf("%d ", j);
+
+                if (lost >= i && lost <= end)
+                {
+                    printf("\nFrame %d lost!\n", lost);
+                    printf("Receiver discards subsequent frames.\n");
+
+                    printf("Retransmitting frames: ");
+
+                    for (j = lost; j <= end; j++)
+                        printf("%d ", j);
+
+                    printf("\nAcknowledgement received for frames %d to %d.\n",
+                           i, end);
+                }
+                else
+                {
+                    printf("\nAll frames acknowledged.\n");
+                }
+            }
+            break;
+
+        case 2:
+            printf("\n--- Selective Repeat ARQ ---\n");
+
+            printf("Enter frame number to simulate loss (0 for no loss): ");
+            scanf("%d", &lost);
+
+            if (lost < 0 || lost > n)
+            {
+                printf("Invalid frame number!\n");
+                return 0;
+            }
+
+            for (i = 1; i <= n; i += window)
+            {
+                int end = i + window - 1;
+
+                if (end > n)
+                    end = n;
+
+                printf("\nSending frames: ");
+
+                for (j = i; j <= end; j++)
+                    printf("%d ", j);
+
+                printf("\n");
+
+                for (j = i; j <= end; j++)
+                {
+                    if (j == lost)
+                        printf("Frame %d lost! No ACK received.\n", j);
+                    else
+                        printf("Frame %d received. ACK sent.\n", j);
+                }
+
+                if (lost >= i && lost <= end)
+                {
+                    printf("Retransmitting only frame %d.\n", lost);
+                    printf("Frame %d received. ACK sent.\n", lost);
+                }
+            }
+            break;
+
+        default:
+            printf("Invalid choice!\n");
+    }
+
+    return 0;
+}
